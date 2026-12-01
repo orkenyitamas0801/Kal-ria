@@ -90,6 +90,10 @@ h1{font-size:30px}
 .sb>button{height:100%;display:flex;align-items:center;gap:12px;padding:0 18px;color:var(--mut);font-size:17px}
 .sb>button:first-child{flex:1}
 .sb svg{width:22px;height:22px;flex:none}.sb .bc{color:var(--ink)}
+.aib{width:56px;height:56px;border-radius:50%;background:var(--s2);display:grid;place-items:center;flex:none;box-shadow:0 8px 24px rgba(0,0,0,.5)}.aib svg{width:24px;height:24px}
+.thumbs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.thumbs:empty{display:none}
+.thumb{position:relative;width:84px;height:84px;border-radius:12px;overflow:hidden}.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb span{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.7);display:grid;place-items:center;font-size:15px}
 
 /* alsó menü */
 .tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--s1);border-top:1px solid var(--line);padding:8px 4px calc(var(--bot) + 6px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;z-index:6}
@@ -227,6 +231,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M16 5H6a2 2 0 0 0-2 2v9" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4.5" cy="6" r="1.5" fill="currentColor"/><circle cx="4.5" cy="12" r="1.5" fill="currentColor"/><circle cx="4.5" cy="18" r="1.5" fill="currentColor"/></symbol>
   <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 3l1.8 5.2L17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8zM18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9z" fill="currentColor"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -292,6 +297,12 @@ label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
     <div class="crow"><input class="in" id="wIn" type="number" inputmode="decimal" step="0.1" placeholder="Mai súly (kg)" aria-label="Mai testsúly kg-ban"><button class="btn" id="wB">Mentés</button></div>
     <div id="wList" style="margin-top:10px"></div>
   </div>
+  <div class="box" id="aiBox"><h2>AI (Google Gemini)</h2>
+    <p class="mut" style="font-size:14px">Az AI becsléshez és a pontosabb címkeolvasáshoz kell egy ingyenes kulcs. Hozd létre itt: <a href="https://aistudio.google.com/apikey" style="color:var(--ink)">aistudio.google.com/apikey</a>, majd másold be. A kulcs csak ezen a telefonon tárolódik. Az ingyenes szinten a Google a kéréseket a termékei fejlesztésére használhatja.</p>
+    <div class="crow"><input class="in" id="gkIn" type="password" autocomplete="off" placeholder="API-kulcs beillesztése" aria-label="Gemini API-kulcs"><button class="btn" id="gkB">Mentés</button></div>
+    <p class="mut" id="gkS" style="font-size:14px;margin:10px 0 0"></p>
+    <button class="btn dg" id="gkDel" hidden>Kulcs törlése</button>
+  </div>
   <div class="box"><h2>Mentés és visszaállítás</h2>
     <p class="mut" style="font-size:14px">Az adataid ezen a telefonon tárolódnak. Időnként másold ki őket, pl. a Jegyzetekbe. A régi (Claude-os) változat mentését is ide tudod beilleszteni.</p>
     <button class="btn" id="exp">Adatok kimásolása</button>
@@ -301,7 +312,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
   <p class="note">A beépített tápértékek tájékoztató átlagok 100 g-ra. Vonalkódos termékadatok: <a href="https://world.openfoodfacts.org">Open Food Facts</a> (ODbL).</p>
 </section>
 
-<div class="fbar" id="fbar" hidden><div><div class="sb"><button id="fbS"><svg><use href="#i-search"/></svg>Étel keresése</button><button class="bc" id="fbC" aria-label="Vonalkód beolvasása"><svg><use href="#i-code"/></svg></button></div></div></div>
+<div class="fbar" id="fbar" hidden><div><div class="sb"><button id="fbS"><svg><use href="#i-search"/></svg>Étel keresése</button><button class="bc" id="fbC" aria-label="Vonalkód beolvasása"><svg><use href="#i-code"/></svg></button></div><button class="aib" id="fbA" aria-label="AI becslés"><svg><use href="#i-spark"/></svg></button></div></div>
 
 <nav class="tabbar">
   <button data-v="dash" aria-current="true"><svg><use href="#i-dash"/></svg>Áttekintés</button>
@@ -324,6 +335,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
       <button data-a="b" role="tab"><svg><use href="#i-code"/></svg>Beolvasás</button>
       <button data-a="s" role="tab"><svg><use href="#i-search"/></svg>Keresés</button>
       <button data-a="q" role="tab"><svg><use href="#i-bolt"/></svg>Gyors</button>
+      <button data-a="a" role="tab"><svg><use href="#i-spark"/></svg>AI</button>
       <button data-a="l" role="tab"><svg><use href="#i-book"/></svg>Könyvtár</button>
     </div>
     <div class="abody">
@@ -347,6 +359,16 @@ label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
         </div>
         <p id="qErr" class="err"></p>
         <button class="btn" id="qB">Kosárba</button>
+      </div>
+      <div id="aa" hidden>
+        <div class="crow" style="justify-content:space-between;align-items:center;margin-top:14px"><b style="font:600 17px Figtree,system-ui,sans-serif">Fotók</b><span class="mut" id="aiCnt">0/3</span></div>
+        <div class="crow"><label class="btn gh" for="aiFile" style="flex:1;margin:0"><svg style="width:20px;height:20px;margin-right:8px"><use href="#i-cam"/></svg>Fotó a tányérról</label></div>
+        <input id="aiFile" class="vh" type="file" accept="image/*" multiple>
+        <div class="thumbs" id="aiPh"></div>
+        <label for="aiT">Leírás</label>
+        <textarea class="in" id="aiT" rows="3" maxlength="500" style="height:auto;padding:12px" placeholder="pl. egy nagy tányér gulyásleves 2 szelet kenyérrel"></textarea>
+        <button class="btn" id="aiGo">Becslés</button>
+        <div id="aiOut"></div>
       </div>
       <div id="al" hidden>
         <div class="libh"><div class="seg" id="alSeg"><button data-l="r" aria-selected="true">Receptek</button><button data-l="f">Ételek</button><button data-l="h" aria-label="Kedvencek"><svg style="width:20px;height:20px"><use href="#i-heart"/></svg></button></div><button class="plus" id="alNew" aria-label="Új"><svg><use href="#i-plus"/></svg></button></div>
@@ -573,7 +595,7 @@ function renderMore(){
 /* ---------- navigáció ---------- */
 document.querySelectorAll('.tabbar [data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
 $('fab').onclick=()=>openAdd(null,'s');
-$('fbS').onclick=()=>openAdd(null,'s');$('fbC').onclick=()=>openAdd(null,'b');
+$('fbS').onclick=()=>openAdd(null,'s');$('fbA').onclick=()=>openAdd(null,'a');$('fbC').onclick=()=>openAdd(null,'b');
 $('dSeg').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;$('dSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));renderDash()};
 $('cIntake').onclick=()=>show('log');$('cProt').onclick=()=>show('log');
 $('cWeight').onclick=()=>{show('more');$('wBox').scrollIntoView({block:'center'});setTimeout(()=>$('wIn').focus(),300)};
@@ -597,7 +619,9 @@ function openAdd(h,t){
 function closeAdd(){stopScan();if(D){D=null;$('det').hidden=true;document.querySelector('#add .abot').hidden=false}$('add').hidden=true;document.body.style.overflow=''}
 function atab(t){
   aTab=t;document.querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-selected',b.dataset.a===t));
-  ['b','s','q','l'].forEach(x=>$('a'+x).hidden=x!==t);
+  const tb=document.querySelector('.atabs [data-a="'+t+'"]');if(tb)tb.scrollIntoView({inline:'center',block:'nearest'});
+  ['b','s','q','a','l'].forEach(x=>$('a'+x).hidden=x!==t);
+  if(t==='a'&&!aiKey())$('aiOut').innerHTML='<p class="err">Az AI becsléshez add meg a Gemini API-kulcsot a Több fülön.</p>';
   if(t==='b'){loadZX().catch(()=>{});if(!scanReader&&!pendingCode)startScan()}else stopScan();
   if(t==='s')renderSearch();if(t==='l')renderLib('alList',alTab,true);
 }
@@ -969,7 +993,12 @@ async function prepImg(file){
 $('fLab').onchange=async e=>{
   const file=e.target.files[0];e.target.value='';if(!file)return;
   if($('cfm').hidden)openCF(null,pendingCode||'',true);
-  ocrMsg('Az olvasó betöltése… (első alkalommal kb. 3 MB)');
+  if(aiKey()){
+    ocrMsg('Címke olvasása AI-val…');
+    try{const v=await aiLabel(file);if(v){if(v.n&&!$('cn').value.trim())$('cn').value=v.n;$('ck').value=r1(v.k);$('cp').value=r1(v.p);$('cf').value=r1(v.f);$('cc').value=r1(v.c);ocrMsg('Kiolvasva (AI). Ellenőrizd az értékeket a csomagoláson, és mentsd.');if(!$('cn').value.trim())$('cn').focus();return}
+      ocrMsg('Az AI nem talált táblázatot, megpróbálom a beépített olvasóval…')}
+    catch(x){ocrMsg((x&&x.msg?x.msg+' ':'')+'Beépített olvasóval próbálom…')}
+  }else ocrMsg('Az olvasó betöltése… (első alkalommal kb. 3 MB)');
   try{
     const [w,cv]=await Promise.all([loadOCR(),prepImg(file)]);ocrMsg('Olvasás…');
     const {data}=await w.recognize(cv),v=parseLabel(data.text||'');
@@ -980,6 +1009,70 @@ $('fLab').onchange=async e=>{
     if(!$('cn').value.trim())$('cn').focus();
   }catch(err){ocrMsg('A táblázatolvasó nem tölt be (kell hozzá internet). Töltsd ki kézzel.')}
 };
+
+/* ---------- AI (Google Gemini) ---------- */
+const AIKEY='kaloria.geminiKey',MODELS=['gemini-flash-latest','gemini-3.6-flash','gemini-3.5-flash-lite'];
+const aiKey=()=>{try{return localStorage.getItem(AIKEY)||''}catch(e){return ''}};
+async function toB64(file,max){const cv=await shrink(file,max||1280);return cv.toDataURL('image/jpeg',.85).split(',')[1]}
+async function gemini(prompt,imgs){
+  const key=aiKey();if(!key)throw {msg:'Előbb add meg a Gemini API-kulcsot a Több fülön.'};
+  const parts=[{text:prompt},...(imgs||[]).map(d=>({inline_data:{mime_type:'image/jpeg',data:d}}))];
+  let last=null;
+  for(const m of MODELS){
+    let r;
+    try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json',temperature:0.2}})})}
+    catch(e){throw {msg:'Nincs internetkapcsolat.'}}
+    if(r.status===404){last={msg:'A modell nem érhető el.'};continue}
+    if(r.status===429)throw {msg:'Elérted az ingyenes napi/percenkénti keretet. Próbáld kicsit később.'};
+    if(r.status===400||r.status===401||r.status===403){let t='';try{t=(await r.json()).error.message||''}catch(e){}throw {msg:/api key|API_KEY|permission/i.test(t)?'Érvénytelen API-kulcs. Ellenőrizd a Több fülön.':'Hiba: '+t.slice(0,120)}}
+    if(!r.ok){last={msg:'A Gemini most nem válaszol ('+r.status+').'};continue}
+    const j=await r.json(),txt=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+    try{return JSON.parse(txt.replace(/^```(json)?|```$/g,'').trim())}catch(e){throw {msg:'Nem értelmezhető válasz, próbáld újra.'}}
+  }
+  throw last||{msg:'A Gemini most nem érhető el.'};
+}
+const num=v=>{v=+String(v).replace(',','.');return isFinite(v)&&v>=0?v:0};
+
+/* AI becslés fül */
+let aiImgs=[],aiItems=[];
+function renderAiImgs(){$('aiPh').innerHTML=aiImgs.map((d,i)=>`<button class="thumb" data-ri="${i}" aria-label="Kép törlése"><img src="data:image/jpeg;base64,${d}" alt=""><span>×</span></button>`).join('');$('aiCnt').textContent=aiImgs.length+'/3'}
+$('aiFile').onchange=async e=>{for(const f of [...e.target.files].slice(0,3-aiImgs.length)){try{aiImgs.push(await toB64(f,1024))}catch(x){}}e.target.value='';renderAiImgs()};
+$('aiPh').onclick=e=>{const b=e.target.closest('[data-ri]');if(b){aiImgs.splice(+b.dataset.ri,1);renderAiImgs()}};
+$('aiGo').onclick=async()=>{
+  const t=$('aiT').value.trim();if(!t&&!aiImgs.length){$('aiOut').innerHTML='<p class="err">Írd le, mit ettél, vagy adj hozzá fotót.</p>';return}
+  $('aiGo').disabled=true;$('aiGo').textContent='Becslés…';$('aiOut').innerHTML='';
+  try{
+    const v=await gemini(`Táplálkozási szakértő vagy. Becsüld meg az étkezés tápértékét${aiImgs.length?' a fotó(k) alapján':''}${t?'. A felhasználó leírása: """'+t.slice(0,500)+'"""':''}. Ha nincs megadva mennyiség, tipikus magyar adaggal és recepttel számolj; fotónál a tányér és az evőeszközök méretéből becsüld a grammot. Bontsd külön tételekre. Csak JSON-t adj vissza: {"items":[{"name":"étel neve magyarul","grams":szám,"kcal":szám,"p":fehérje_g,"c":szénhidrát_g,"f":zsír_g}]}. Minden érték a teljes adagra vonatkozzon, ne 100 g-ra.`,aiImgs);
+    aiItems=((v&&Array.isArray(v.items))?v.items:[]).filter(i=>i&&i.name).map(i=>({n:String(i.name).slice(0,60),g:num(i.grams),k:num(i.kcal),p:num(i.p),c:num(i.c),f:num(i.f)}));
+    $('aiOut').innerHTML=aiItems.length?`<div class="sec">Becslés</div>`+aiItems.map((it,i)=>`<div class="fr"><button class="frm" data-ai="${i}">${ico(it.n)}<span class="et"><b>${esc(it.n)}</b><small>${mline(it)}${it.g?' · '+fmt(it.g)+' g':''}</small></span></button><button class="plus" data-aq="${i}" aria-label="Kosárba"><svg><use href="#i-plus"/></svg></button></div>`).join('')+`<button class="btn" id="aiAll">Mind a kosárba (${fmt(sum(aiItems).k)} kcal)</button><p class="mut" style="font-size:13px">Ez becslés: a valós érték a recepttől és az adagtól függően eltérhet.</p>`
+      :'<p class="err">Nem találtam ételt. Írd le pontosabban, vagy készíts jobb fotót.</p>';
+  }catch(x){$('aiOut').innerHTML='<p class="err">'+esc(x&&x.msg||'Hiba történt.')+'</p>'}
+  $('aiGo').disabled=false;$('aiGo').textContent='Becslés';
+};
+const aiFood=it=>it.g>0?{n:it.n,k:it.k/it.g*100,p:it.p/it.g*100,c:it.c/it.g*100,f:it.f/it.g*100,por:0,ai:1}:null;
+$('aiOut').onclick=e=>{
+  if(e.target.id==='aiAll'){aiItems.forEach(it=>{const f=aiFood(it);if(f)toBasket(f,it.g,'g');else{basket.push({...it,u:'g'})}});updAdd();aiItems=[];$('aiOut').innerHTML='';$('aiT').value='';aiImgs=[];renderAiImgs();atab('s');return}
+  const q=e.target.closest('[data-aq]');if(q){const it=aiItems[+q.dataset.aq],f=aiFood(it);if(f)toBasket(f,it.g,'g');else{basket.push({...it,u:'g'});updAdd()}return}
+  const d=e.target.closest('[data-ai]');if(d){const it=aiItems[+d.dataset.ai],f=aiFood(it);if(f){openDet(f,'basket');D.amt=String(r0(it.g));detUpd()}}
+};
+
+/* címke olvasása AI-val, ha van kulcs */
+async function aiLabel(file){
+  const v=await gemini('Ez egy élelmiszer-csomagolás fotója. Olvasd le a tápérték-táblázatból a 100 g-ra (italnál 100 ml-re) vonatkozó értékeket. Ha a termék neve vagy márkája látszik, add meg röviden. Csak JSON-t adj vissza: {"name":"név vagy null","kcal":szám,"p":fehérje_g,"c":szénhidrát_g,"f":zsír_g}. Ha nincs látható tápérték-táblázat: {"error":"nincs"}.',[await toB64(file,1600)]);
+  if(!v||v.error||v.kcal==null)return null;
+  return{n:v.name&&v.name!=='null'?String(v.name).slice(0,60):'',k:num(v.kcal),p:num(v.p),c:num(v.c),f:num(v.f)};
+}
+
+/* beállítás */
+function renderAiSet(){const k=aiKey();$('gkS').textContent=k?'Kulcs elmentve ('+k.slice(0,6)+'…). Az AI funkciók be vannak kapcsolva.':'Nincs kulcs megadva, az AI funkciók kikapcsolva.';$('gkDel').hidden=!k}
+$('gkB').onclick=async()=>{
+  const k=$('gkIn').value.trim();if(!k)return;try{localStorage.setItem(AIKEY,k)}catch(e){}
+  $('gkIn').value='';$('gkS').textContent='Kulcs ellenőrzése…';
+  try{await gemini('Válaszolj ezzel a JSON-nal: {"ok":true}');renderAiSet();toast('A Gemini kulcs működik')}
+  catch(x){renderAiSet();$('gkS').textContent=(x&&x.msg)||'Nem sikerült ellenőrizni.'}
+};
+$('gkDel').onclick=()=>{try{localStorage.removeItem(AIKEY)}catch(e){}renderAiSet()};
+renderAiSet();
 
 /* ---------- beállítások ---------- */
 ['kcal','p','c','f'].forEach(m=>$('s_'+m).onchange=()=>{const v=+$('s_'+m).value;if(v>0){S.set[m]=r0(v);save();render()}else $('s_'+m).value=S.set[m]});
