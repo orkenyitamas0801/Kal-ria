@@ -226,6 +226,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 4h4M7 7l1 13h8l1-13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M16 5H6a2 2 0 0 0-2 2v9" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4.5" cy="6" r="1.5" fill="currentColor"/><circle cx="4.5" cy="12" r="1.5" fill="currentColor"/><circle cx="4.5" cy="18" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -398,6 +399,8 @@ label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
 <div id="cfm" class="sheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="cfT">
   <div class="grab"></div>
   <div class="ph"><h3 id="cfT">Saját étel</h3><button class="x" id="cfX" aria-label="Bezárás"><svg><use href="#i-x"/></svg></button></div>
+  <label class="btn gh" for="fLab" style="margin:14px 0 0;color:var(--ink)"><svg style="width:20px;height:20px;margin-right:8px"><use href="#i-cam"/></svg>Tápérték-táblázat fotózása</label>
+  <p id="ocrS" class="mut" style="font-size:14px;margin:8px 0 0">A fotóból az app kiolvassa a 100 g-ra vonatkozó értékeket.</p>
   <label for="cn">Név</label><input class="in" id="cn" placeholder="pl. Aldi csirkemell sonka">
   <div class="grid2">
     <div><label for="ck">kcal / 100 g</label><input class="in" id="ck" type="number" inputmode="decimal"></div>
@@ -432,6 +435,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
   </div></div>
 </div>
 
+<input id="fLab" class="vh" type="file" accept="image/*" capture="environment">
 <div id="toast" class="toast" hidden><span id="tt"></span><button id="tu" hidden>Visszavonás</button></div>
 
 <script>
@@ -594,7 +598,7 @@ function closeAdd(){stopScan();if(D){D=null;$('det').hidden=true;document.queryS
 function atab(t){
   aTab=t;document.querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-selected',b.dataset.a===t));
   ['b','s','q','l'].forEach(x=>$('a'+x).hidden=x!==t);
-  if(t==='b')loadZX().catch(()=>{});else stopScan();
+  if(t==='b'){loadZX().catch(()=>{});if(!scanReader&&!pendingCode)startScan()}else stopScan();
   if(t==='s')renderSearch();if(t==='l')renderLib('alList',alTab,true);
 }
 function updAdd(){
@@ -807,7 +811,7 @@ function openCF(f,code,then){
   $('cfT').textContent=cfOld?'Étel szerkesztése':'Új saját étel';
   $('cn').value=f?f.n:'';$('ck').value=f?r1(f.k):'';$('cp').value=f?r1(f.p):'';$('cf').value=f?r1(f.f):'';$('cc').value=f?r1(f.c):'';
   $('cCode').value=code||(cfOld?Object.keys(S.codes).find(c=>S.codes[c]===cfOld)||'':'');
-  $('cErr').textContent='';$('cDel').hidden=!cfOld;$('cDel').textContent='Étel törlése';delete $('cDel').dataset.c;$('cfm').hidden=false;
+  $('cErr').textContent='';ocrMsg('A fotóból az app kiolvassa a 100 g-ra vonatkozó értékeket.');$('cDel').hidden=!cfOld;$('cDel').textContent='Étel törlése';delete $('cDel').dataset.c;$('cfm').hidden=false;
 }
 $('cfX').onclick=()=>$('cfm').hidden=true;
 $('cfm').onclick=e=>{if(e.target===$('cfm'))$('cfm').hidden=true};
@@ -882,7 +886,7 @@ $('rDel').onclick=()=>{
 /* ---------- vonalkód ---------- */
 let zx=null,scanReader=null,pendingCode=null,offFound=null;
 function loadZX(){return zx||(zx=new Promise((res,rej)=>{const s=document.createElement('script');s.src='zxing.min.js';s.onload=()=>window.ZXing?res(window.ZXing):rej({libFail:1});s.onerror=()=>{zx=null;rej({libFail:1})};document.head.appendChild(s)}))}
-function hints(Z){const h=new Map();h.set(Z.DecodeHintType.TRY_HARDER,true);h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.QR_CODE]);return h}
+function hints(Z){const h=new Map();h.set(Z.DecodeHintType.TRY_HARDER,true);h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,Z.BarcodeFormat.CODE_128]);return h}
 function shrink(file,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const sc=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*sc);cv.height=Math.round(im.naturalHeight*sc);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);res(cv)};im.onerror=()=>{URL.revokeObjectURL(u);rej({})};im.src=u})}
 async function decodeCanvas(cv){const Z=await loadZX(),r=new Z.MultiFormatReader();r.setHints(hints(Z));return r.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv)))).getText()}
 function stopScan(){try{scanReader&&scanReader.reset()}catch(e){}scanReader=null;$('cam').hidden=true;$('scanB').hidden=false}
@@ -912,7 +916,7 @@ async function handleCode(code){
   if(d){offFound=d;
     $('bOut').innerHTML=`<div class="sec">${esc(d.n)}</div><div class="rsum"><div class="sr"><span>100 g-ban</span><b>${fmt(d.k)} kcal</b></div><div class="sr"><span>Fehérje / Zsír / Szénhidrát</span><b>${r1(d.p)} / ${r1(d.f)} / ${r1(d.c)} g</b></div></div><p class="mut" style="font-size:13px">Forrás: Open Food Facts. Ha eltér a csomagolástól, javítsd.</p><button class="btn" id="offAdd">Hozzáadás</button><button class="btn gh" id="offEd">Javítás előtte</button>`;
   }else{
-    $('bOut').innerHTML=`<div class="sec">${net?'Nincs az adatbázisban':'Nincs internet'}</div><p class="mut">${esc(code)} · Vedd fel egyszer a csomagolás tápérték-táblázata alapján, utána felismeri.</p><button class="btn" id="toC">Felvétel</button>`;
+    $('bOut').innerHTML=`<div class="sec">${net?'Nincs az adatbázisban':'Nincs internet'}</div><p class="mut">${esc(code)} · Fotózd le a csomagoláson a tápérték-táblázatot, és az app elkészíti belőle az ételt. Legközelebb már erről a vonalkódról felismeri.</p><label class="btn" for="fLab"><svg style="width:20px;height:20px;margin-right:8px"><use href="#i-cam"/></svg>Tápérték-táblázat fotózása</label><button class="btn gh" id="toC">Kitöltés kézzel</button>`;
   }
 }
 $('bOut').onclick=e=>{
@@ -932,6 +936,51 @@ $('fCode').onchange=async e=>{
   }catch(x){$('bOut').innerHTML='<p class="empty">'+(x&&x.libFail?'A vonalkód-olvasó nem töltött be. Írd be a számot kézzel.':'Nem találtam vonalkódot. Fotózd közelebbről, élesen, vagy írd be a számot.')+'</p>'}
 };
 
+/* ---------- tápérték-táblázat olvasása (OCR) ---------- */
+function parseLabel(txt){
+  const t=txt.replace(/\r/g,'').replace(/(\d)\s*,\s*(\d)/g,'$1.$2').replace(/(\d)\s*[Oo]\b/g,'$10');
+  const L=t.split('\n').map(l=>l.trim()).filter(Boolean);
+  const EX=/(telített|telitett|telit|saturat|gesätt|gesatt|ebből|ebbol|ebb[oöő]l|of which|davon|cukr|sugar|zucker|rost|fib)/i;
+  const raw=(re,ex)=>{for(let i=0;i<L.length;i++){const l=L[i],m=l.match(re);if(!m||(ex&&ex.test(l)))continue;const rest=l.slice(m.index+m[0].length);let n=rest.match(/(\d+(?:\.\d+)?)/);if(!n&&L[i+1])n=L[i+1].match(/^(\d+(?:\.\d+)?)/);if(n)return n[1]}return null};
+  let k=null,m=t.match(/(\d+(?:\.\d+)?)\s*kcal/i);if(m)k=+m[1];else{m=t.match(/(\d+(?:\.\d+)?)\s*kj/i);if(m)k=+m[1]/4.184}
+  const cand=s=>{if(s==null)return [null];if(/\.\d9$/.test(s))return [+s.slice(0,-1)];const a=[+s];if(/9$/.test(s)&&s.length>1&&!/\.9$/.test(s.slice(0,-1)+'9')||/9$/.test(s)&&s.length>1){const x=s.slice(0,-1).replace(/\.$/,'');if(x)a.push(+x)}if(/g$/i.test(s))a.push(+s.slice(0,-1));return [...new Set(a)]};
+  const P=cand(raw(/(feh[ée]rje|protein|eiwei)/i,null)),F=cand(raw(/(zs[ií]r|\bfat\b|\bfett\b)/i,EX)),C=cand(raw(/(sz[ée]nhidr|carbohydr|kohlenhydr)/i,EX));
+  let best=null;
+  for(const p of P)for(const f of F)for(const c of C){
+    const e=k?Math.abs((p||0)*4+(c||0)*4+(f||0)*9-k):0,pen=(p>100||f>100||c>100)?1e6:0;
+    if(!best||e+pen<best.e)best={p,f,c,e:e+pen};
+  }
+  return{k,p:best.p,f:best.f,c:best.c};
+}
+
+
+let ocrW=null;
+function loadOCR(){return ocrW||(ocrW=new Promise((res,rej)=>{
+  const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js';
+  s.onload=async()=>{try{res(await Tesseract.createWorker('hun',1,{langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/hun/4.0.0_best_int',logger:m=>{if(m.status==='recognizing text')ocrMsg('Olvasás… '+r0(m.progress*100)+'%')}}))}catch(e){ocrW=null;rej(e)}};
+  s.onerror=()=>{ocrW=null;rej({})};document.head.appendChild(s);
+}))}
+const ocrMsg=t=>$('ocrS').textContent=t;
+async function prepImg(file){
+  const cv=await shrink(file,2000),x=cv.getContext('2d'),d=x.getImageData(0,0,cv.width,cv.height),a=d.data;
+  for(let i=0;i<a.length;i+=4){let v=.299*a[i]+.587*a[i+1]+.114*a[i+2];v=(v-128)*1.5+128;v=v<0?0:v>255?255:v;a[i]=a[i+1]=a[i+2]=v}
+  x.putImageData(d,0,0);return cv;
+}
+$('fLab').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  if($('cfm').hidden)openCF(null,pendingCode||'',true);
+  ocrMsg('Az olvasó betöltése… (első alkalommal kb. 3 MB)');
+  try{
+    const [w,cv]=await Promise.all([loadOCR(),prepImg(file)]);ocrMsg('Olvasás…');
+    const {data}=await w.recognize(cv),v=parseLabel(data.text||'');
+    const got=[v.k,v.p,v.f,v.c].filter(x=>x!=null).length;
+    if(!got){ocrMsg('Nem találtam tápérték-táblázatot. Fotózd közelebbről, egyenesen és élesen, vagy töltsd ki kézzel.');return}
+    if(v.k!=null)$('ck').value=r1(v.k);if(v.p!=null)$('cp').value=v.p;if(v.f!=null)$('cf').value=v.f;if(v.c!=null)$('cc').value=v.c;
+    ocrMsg(got<4?'Részben sikerült kiolvasni, a hiányzó mezőket töltsd ki.':'Kiolvasva. Ellenőrizd az értékeket a csomagoláson, adj nevet, és mentsd.');
+    if(!$('cn').value.trim())$('cn').focus();
+  }catch(err){ocrMsg('A táblázatolvasó nem tölt be (kell hozzá internet). Töltsd ki kézzel.')}
+};
+
 /* ---------- beállítások ---------- */
 ['kcal','p','c','f'].forEach(m=>$('s_'+m).onchange=()=>{const v=+$('s_'+m).value;if(v>0){S.set[m]=r0(v);save();render()}else $('s_'+m).value=S.set[m]});
 $('wB').onclick=()=>{const v=+String($('wIn').value).replace(',','.');if(!(v>20&&v<400))return;S.weights[key(today())]=r1(v);$('wIn').value='';save();render();toast('Súly elmentve')};
@@ -940,7 +989,7 @@ $('exp').onclick=async()=>{const t=JSON.stringify(S);$('bx').value=t;try{await n
 $('imp').onclick=()=>{try{const v=JSON.parse($('bx').value);if(!v||typeof v.days!=='object')throw 0;S=norm0(v);save();render();$('bMsg').textContent='Visszaállítva.'}catch(e){$('bMsg').textContent='Ez nem érvényes mentés.'}};
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('ing').hidden)$('ing').hidden=true;else if(!$('cfm').hidden)$('cfm').hidden=true;else if(!$('re').hidden)closeRe();else if(D)closeDet();else if(!$('add').hidden)closeAdd()});
 
-render();
+show('dash');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
